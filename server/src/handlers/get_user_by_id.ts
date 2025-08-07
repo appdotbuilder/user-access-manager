@@ -1,10 +1,34 @@
+import { db } from '../db';
+import { usersTable } from '../db/schema';
 import { type SafeUser } from '../schema';
+import { eq } from 'drizzle-orm';
 
 export async function getUserById(id: number): Promise<SafeUser | null> {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is fetching a specific user by ID from the database.
-    // Should return null if user not found.
-    // Should never return password in the response.
-    // Role-based access control should be applied here based on the requesting user.
-    return Promise.resolve(null);
+  try {
+    // Query user by ID
+    const result = await db.select()
+      .from(usersTable)
+      .where(eq(usersTable.id, id))
+      .execute();
+
+    if (result.length === 0) {
+      return null;
+    }
+
+    const user = result[0];
+    
+    // Return user without password field
+    return {
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      role: user.role,
+      branch: user.branch,
+      created_at: user.created_at,
+      updated_at: user.updated_at
+    };
+  } catch (error) {
+    console.error('Get user by ID failed:', error);
+    throw error;
+  }
 }
